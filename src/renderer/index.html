@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foliora · 阅屿</title>
+  <link rel="stylesheet" href="./pdfjs/pdf_viewer.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./study.css">
+  <script type="module" src="./workspace.mjs"></script>
+</head>
+<body>
+  <header class="titlebar">
+    <div class="title-actions">
+      <button type="button" id="left-toggle" class="icon-button" aria-pressed="true" aria-label="文档库侧栏" title="文档库侧栏" data-icon="panel-left"></button>
+      <button type="button" id="home" class="icon-button" aria-label="返回资料库" title="返回资料库" data-icon="house"></button>
+      <span class="reading-route" id="reading-route" hidden>文档</span>
+      <div class="study-routes" id="study-routes" aria-label="学习集视图" hidden>
+        <button type="button" id="study-document" aria-pressed="true" title="显示文档">文档</button>
+        <button type="button" id="study-map-route" aria-pressed="true" title="显示脑图">脑图</button>
+        <label class="study-layout-control" title="分屏布局">
+          <span data-icon="columns-2"></span>
+          <select id="study-layout" aria-label="学习集布局">
+            <option value="map-left">左脑图 · 右文档</option>
+            <option value="map-right">左文档 · 右脑图</option>
+            <option value="map-top">上脑图 · 下文档</option>
+            <option value="map-bottom">上文档 · 下脑图</option>
+            <option value="map-only">仅脑图</option>
+            <option value="document-only">仅文档</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" id="exit-focus" class="icon-button" aria-label="退出专注阅读" title="退出专注阅读（Esc）" data-icon="scan" hidden></button>
+    </div>
+    <div class="study-reader-tools" id="study-reader-tools"></div>
+    <div class="wordmark" id="wordmark"><strong>阅屿</strong><span>Foliora</span></div>
+    <div class="reader-title" id="reader-title" hidden></div>
+  </header>
+  <div class="workspace" id="workspace">
+    <aside class="left-panel" id="left-panel" aria-label="文档库">
+      <div class="sidebar-items">
+        <p class="section-label">学习集</p>
+        <button type="button" class="library-route" id="studies-route"><span data-icon="book-open"></span>学习集库</button>
+        <p class="section-label recent-label">最近打开</p>
+        <div id="recent-docs" class="recent-docs"></div>
+        <p class="section-label section-start">文档</p>
+        <button type="button" class="library-route" id="library-route" aria-current="page"><span data-icon="library-big"></span>全部文档 <span id="total"></span></button>
+        <div class="folder-heading">
+          <span>文件夹</span>
+          <button type="button" id="create-folder" class="icon-button" aria-label="新建文件夹" title="新建文件夹" data-icon="plus"></button>
+        </div>
+        <div id="folder-routes"></div>
+      </div>
+      <footer class="sidebar-footer"><span></span>本地资料库</footer>
+    </aside>
+    <section class="work-surface" aria-label="阅读工作台">
+      <main id="library-home" class="library-home">
+        <header class="library-title"><h1 id="library-title">文档</h1></header>
+        <div class="library-toolbar">
+          <div class="library-tools">
+            <button type="button" id="select-documents" aria-pressed="false" hidden>选择</button>
+            <label class="filter" hidden id="filter-label"><span data-icon="search"></span><input type="search" id="filter" placeholder="查找…" aria-label="查找文档"></label>
+          </div>
+          <span id="library-scope" class="library-scope">全部</span>
+          <button type="button" class="primary import-trigger"><span data-icon="plus"></span>导入</button>
+        </div>
+        <div id="library-actions" class="library-actions" hidden>
+          <span id="selection-count"></span>
+          <button type="button" id="create-study" class="primary">新建学习集</button>
+          <select id="move-documents" aria-label="移动到文件夹"></select>
+        </div>
+        <div id="library-list" class="library-content" hidden></div>
+        <div id="empty-library" class="empty-library">
+          <div class="empty-content">
+            <div class="paper-symbol" data-icon="book-open"></div>
+            <h2>打开一本书，或一篇论文</h2>
+            <p id="empty-help">导入 PDF 开始阅读，原文副本和高亮会保存在本机。</p>
+            <button type="button" class="primary import-trigger"><span data-icon="folder-open"></span>打开 PDF</button>
+            <span class="empty-shortcut">或将 PDF 拖入窗口</span>
+          </div>
+        </div>
+      </main>
+      <main id="reader" class="reader" hidden>
+        <aside id="study-pane" class="study-pane" aria-label="学习集脑图" hidden>
+          <div class="study-toolbar">
+            <span class="map-view-label"><span data-icon="workflow"></span>导图</span>
+            <button type="button" id="add-sibling"><span data-icon="git-commit-horizontal"></span>同级</button>
+            <button type="button" id="add-child"><span data-icon="git-branch"></span>子主题</button>
+            <button type="button" id="study-inspect" aria-pressed="false" title="节点与证据"><span data-icon="panel-bottom"></span><span>证据</span></button>
+          </div>
+          <div class="map-area">
+            <div id="map-viewport" class="map-viewport" tabindex="0" aria-label="学习集导图">
+              <div id="study-map" class="study-map"></div>
+            </div>
+            <div class="map-navigator" role="group" aria-label="脑图缩放">
+              <button type="button" id="map-center" class="icon-button" title="定位根主题" aria-label="定位根主题" data-icon="locate"></button>
+              <button type="button" id="map-minus" class="icon-button" title="缩小脑图" aria-label="缩小脑图" data-icon="minus"></button>
+              <button type="button" id="map-zoom" title="重置脑图缩放" aria-label="重置脑图缩放">100%</button>
+              <button type="button" id="map-plus" class="icon-button" title="放大脑图" aria-label="放大脑图" data-icon="plus"></button>
+            </div>
+          </div>
+          <section id="node-inspector" class="node-inspector" aria-label="节点与证据" hidden></section>
+          <footer class="map-footer"><span id="study-name"></span><span id="node-count"></span></footer>
+        </aside>
+        <div id="study-split" class="study-split" role="separator" aria-label="学习集与文档分隔线"
+          aria-orientation="vertical" aria-valuemin="28" aria-valuemax="72" aria-valuenow="50" tabindex="0" hidden></div>
+        <section class="reader-panel" aria-label="文档阅读">
+        <div id="tabbar" class="tabbar" hidden>
+          <div id="tabs" class="tabs" aria-label="打开的文档"></div>
+          <button type="button" id="compare-toggle" class="icon-button add-tab" aria-label="双文对照" title="双文对照" aria-pressed="false" data-icon="columns-2" hidden></button>
+          <button type="button" class="icon-button add-tab import-trigger" aria-label="打开 PDF" title="导入 PDF（Ctrl+O）" data-icon="plus"></button>
+        </div>
+        <nav class="reader-toolbar" id="reader-toolbar" aria-label="PDF 工具">
+          <div class="toolbar-group reader-tools">
+            <button type="button" id="tool-text" class="icon-button" aria-label="文字选择" title="文字选择" aria-pressed="true" data-icon="text-cursor"></button>
+            <button type="button" id="tool-hand" class="icon-button" aria-label="抓手拖动" title="抓手拖动" aria-pressed="false" data-icon="hand"></button>
+          </div>
+          <label class="reading-mode-control"><span data-icon="book-open"></span>
+            <select id="reading-mode" aria-label="阅读模式">
+              <option value="continuous">竖向阅读</option>
+              <option value="single">单页阅读</option>
+            </select>
+          </label>
+          <div class="toolbar-group">
+            <button type="button" id="zoom-out" class="icon-button" title="缩小" aria-label="缩小" data-icon="minus"></button>
+            <button type="button" id="zoom-fit" class="zoom-label" title="适合宽度" aria-label="适合宽度"></button>
+            <button type="button" id="zoom-in" class="icon-button" title="放大" aria-label="放大" data-icon="plus"></button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="focus-mode" class="icon-button" title="专注阅读" aria-label="专注阅读" aria-pressed="false" data-icon="scan"></button>
+            <button type="button" id="right-toggle" class="icon-button" title="书页查找" aria-label="书页查找" aria-pressed="true" data-icon="panel-right"></button>
+          </div>
+        </nav>
+        <div id="compare-controls" class="compare-controls" aria-label="双文对照操作" hidden>
+          <label for="compare-document">对照</label>
+          <select id="compare-document" aria-label="对照文档"></select>
+          <button type="button" id="compare-link" aria-pressed="false" title="同步滚动"><span data-icon="link-2"></span><span>同步滚动</span></button>
+          <button type="button" id="compare-point" title="将当前两侧页码设为对齐点"><span data-icon="plus"></span><span>对齐当前页</span></button>
+          <button type="button" id="compare-points-toggle" aria-expanded="false" aria-controls="compare-points">对齐点 <span id="compare-point-count">0</span></button>
+          <div id="compare-points" class="compare-points" role="group" aria-label="对齐点列表" hidden></div>
+        </div>
+        <div class="reader-body">
+          <div class="reading-column" id="primary-column">
+            <div id="paper-scroll" class="paper-scroll" tabindex="0" aria-label="PDF 页面"></div>
+            <div id="reading-status" class="reading-status" role="status" hidden></div>
+            <div id="selection-bar" class="selection-bar" aria-label="文字选区工具" hidden>
+              <span data-icon="highlighter"></span><div id="color-buttons" class="color-buttons"></div>
+              <button type="button" id="add-excerpt" aria-label="摘录到脑图" title="摘录到当前学习集" hidden><span data-icon="workflow"></span><span class="excerpt-label">摘录到脑图</span></button>
+            </div>
+            <nav class="page-rail" aria-label="页码导航">
+              <div class="page-badge">
+                <input id="page-number" type="text" inputmode="numeric" aria-label="页码" autocomplete="off" spellcheck="false">
+                <span class="page-total" id="page-total"></span>
+              </div>
+              <button type="button" id="prev" class="icon-button" aria-label="返回上一位置" title="返回上一位置（Alt+←）" data-icon="chevron-left" disabled></button>
+              <input id="progress" type="range" min="1" aria-label="阅读进度">
+              <button type="button" id="next" class="icon-button" aria-label="前进到下一位置" title="前进到下一位置（Alt+→）" data-icon="chevron-right" disabled></button>
+            </nav>
+          </div>
+          <section id="reference-column" class="reading-column reference-column" aria-label="对照文档阅读" hidden>
+            <div id="reference-scroll" class="paper-scroll" tabindex="0" aria-label="对照 PDF 页面"></div>
+            <div id="reference-status" class="reading-status" role="status" hidden></div>
+            <nav class="page-rail reference-rail" aria-label="对照页码导航">
+              <div class="page-badge">
+                <input id="reference-page" type="text" inputmode="numeric" aria-label="对照页码" autocomplete="off" spellcheck="false">
+                <span class="page-total" id="reference-total"></span>
+              </div>
+              <input id="reference-progress" type="range" min="1" aria-label="对照阅读进度">
+            </nav>
+          </section>
+          <aside class="right-panel" id="right-panel" aria-label="书页查找">
+            <div class="drawer-toolbar">
+              <div class="segment">
+                <button type="button" id="show-outline" aria-pressed="true"><span data-icon="list"></span>目录</button>
+                <button type="button" id="show-thumbnails" aria-pressed="false">缩略图</button>
+                <button type="button" id="show-highlights" aria-pressed="false"><span data-icon="highlighter"></span>批注<span id="annotation-count"></span></button>
+              </div>
+            </div>
+            <div id="drawer-content" class="drawer-content"></div>
+          </aside>
+        </div>
+        </section>
+      </main>
+    </section>
+  </div>
+  <div class="notice" id="notice" role="status" hidden></div>
+  <dialog id="title-dialog" aria-labelledby="dialog-title">
+    <form method="dialog">
+      <h2 id="dialog-title"></h2>
+      <label for="title-input">名称</label>
+      <input id="title-input" maxlength="160" pattern=".*\S.*" autocomplete="off" required>
+      <div class="dialog-actions">
+        <button type="button" id="title-cancel">取消</button>
+        <button type="submit" value="confirm" class="primary">确定</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
