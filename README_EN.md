@@ -1,10 +1,13 @@
 <div align="center">
+  <p>
+    <img src="docs/assets/foliora-icon.svg" width="88" height="88" alt="Foliora mark" style="border-radius: 20px;" />
+  </p>
   <h1>Foliora · 阅屿</h1>
   <p><strong>A local-first workspace for close reading and personal research on Windows</strong></p>
   <p>
-    <img src="https://img.shields.io/badge/Windows-11%20x64-4b515c?style=flat-square" alt="Windows 11 x64" />
-    <img src="https://img.shields.io/badge/Local--First-Offline-2b7a58?style=flat-square" alt="Local-first and offline" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4b515c?style=flat-square" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/Platform-Windows%2011%20x64-201E1C?style=flat-square" alt="Windows 11 x64" />
+    <img src="https://img.shields.io/badge/Architecture-Local--First%20Offline-201E1C?style=flat-square" alt="Local-first and offline" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-201E1C?style=flat-square" alt="MIT License" /></a>
   </p>
   <p>
     <a href="README.md">简体中文</a> ·

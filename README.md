@@ -1,10 +1,13 @@
 <div align="center">
+  <p>
+    <img src="docs/assets/foliora-icon.svg" width="88" height="88" alt="阅屿 Foliora 图标" style="border-radius: 20px;" />
+  </p>
   <h1>阅屿 · Foliora</h1>
   <p><strong>Windows 上的本地精读与个人知识研究工作台</strong></p>
   <p>
-    <img src="https://img.shields.io/badge/Windows-11%20x64-4b515c?style=flat-square" alt="Windows 11 x64" />
-    <img src="https://img.shields.io/badge/Local--First-Offline-2b7a58?style=flat-square" alt="本地优先，离线使用" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4b515c?style=flat-square" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/Platform-Windows%2011%20x64-201E1C?style=flat-square" alt="Windows 11 x64" />
+    <img src="https://img.shields.io/badge/Architecture-Local--First%20Offline-201E1C?style=flat-square" alt="本地优先，离线使用" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-201E1C?style=flat-square" alt="MIT License" /></a>
   </p>
   <p>
     <a href="README_EN.md">English</a> ·
@@ -16,7 +19,7 @@
   </p>
 </div>
 
-阅屿把 PDF 阅读、原文摘录、脑图和双文档对读放在同一个工作台。读到一段有用的材料，可以摘到脑图里，标明它支持或反驳哪个观点，再从节点回到原句。日常阅读全程离线，无需账号或 AI 服务。
+> 阅屿把 **PDF 精读**、**原文四色摘录**、**脑图证据网** 与 **双文档同步对读** 收拢在同一个桌面工作台。读到一段关键材料，顺手摘入脑图、标明它支持或反驳哪个观点，随时点击节点一键回到原句。日常阅读全程离线，无需账号或云端服务。
 
 <p align="center">
   <img src="docs/images/study-workspace.png" width="820" alt="阅屿学习集，左侧是脑图和证据，右侧的 PDF 标出了对应原文" />
@@ -57,3 +60,19 @@ npm start
 阅屿是作者个人的非商业开源项目，采用 [MIT 许可证](LICENSE)。
 
 感谢 Junfan Dai（Daijunfan）以及 [Aexus Reader](https://github.com/Daijunfan/Aexus-Reader) 和 Aexus Xmind 的贡献者。阅屿参考了 Aexus Reader 的精读、脑图与回源工作流。上游版权和 Electron、PDF.js、Lucide 等组件的许可见[第三方声明](NOTICE.md)。
+
+---
+
+<p align="center">
+  <strong><a href="https://myhexu.xyz/">Lexian</a> 独立作品矩阵</strong><br/>
+  <sub>桌面工作台 &amp; 开源教材：</sub>
+  <a href="https://github.com/LexianLix/Codara">构川 Codara</a> ·
+  <a href="https://github.com/LexianLix/foliora">阅屿 Foliora</a> ·
+  <a href="https://github.com/LexianLix/neiora">邻栖 Neiora</a> ·
+  <a href="https://github.com/LexianLix/OpenCS-Textbooks">知序 OpenCS</a><br/>
+  <sub>移动应用 &amp; 声场：</sub>
+  <a href="https://github.com/LexianLix/ondune">音潋 Ondune</a> ·
+  <a href="https://github.com/LexianLix/echora">聆汐 Echora</a> ·
+  <a href="https://github.com/LexianLix/manxia">漫匣 Manxia</a> ·
+  <a href="https://myhexu.xyz/hexu/">禾序 Hexu</a>
+</p>
