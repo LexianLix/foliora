@@ -1,6 +1,6 @@
 <div align="center">
   <p>
-    <img src="docs/assets/foliora-icon.svg" width="88" height="88" alt="Foliora mark" style="border-radius: 20px;" />
+    <img src="docs/assets/foliora-icon.png" width="96" height="96" alt="Foliora mark" />
   </p>
   <h1>Foliora · 阅屿</h1>
   <p><strong>A local-first workspace for close reading and personal research on Windows</strong></p>

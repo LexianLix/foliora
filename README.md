@@ -1,6 +1,6 @@
 <div align="center">
   <p>
-    <img src="docs/assets/foliora-icon.svg" width="88" height="88" alt="阅屿 Foliora 图标" style="border-radius: 20px;" />
+    <img src="docs/assets/foliora-icon.png" width="96" height="96" alt="阅屿 Foliora 图标" />
   </p>
   <h1>阅屿 · Foliora</h1>
   <p><strong>Windows 上的本地精读与个人知识研究工作台</strong></p>
